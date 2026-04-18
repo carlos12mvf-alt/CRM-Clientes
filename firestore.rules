@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Lead Validation Helper
+    function isValidLead(data) {
+      return data.phone is string && data.phone.size() <= 20 
+        && data.origin == "WhatsApp"
+        && data.status in ["Novo lead", "Qualificado"]
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (data.currentStep is int && data.currentStep >= 0)
+        && (data.tags is list);
+    }
+
+    match /leads/{leadId} {
+      allow create: if isValidId(leadId) 
+        && incoming().keys().hasAll(['phone', 'origin', 'status', 'createdAt', 'updatedAt', 'currentStep', 'tags'])
+        && isValidLead(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      
+      allow update: if isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().updatedAt == request.time
+        && true; 
+
+      allow read: if true;
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if true; // Allowed for demo purposes
+    }
+  }
+}

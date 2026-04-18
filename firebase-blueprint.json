@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "A potential customer lead from JR Pinturas.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Original contact date" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update date" },
+        "origin": { "type": "string", "description": "Lead source (e.g., WhatsApp)" },
+        "status": { "type": "string", "enum": ["Novo lead", "Qualificado"], "description": "Current status of the lead" },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Tags associated with the lead" },
+        "responses": {
+          "type": "object",
+          "properties": {
+            "propertyType": { "type": "string", "description": "Tipo de imóvel" },
+            "serviceType": { "type": "string", "description": "Tipo de serviço" },
+            "size": { "type": "string", "description": "Metragem" },
+            "deadline": { "type": "string", "description": "Prazo" },
+            "neighborhood": { "type": "string", "description": "Bairro" }
+          }
+        },
+        "currentStep": { "type": "integer", "description": "Current question index in the flow" }
+      },
+      "required": ["phone", "createdAt", "origin", "status"]
+    },
+    "Settings": {
+      "title": "Flow Settings",
+      "description": "Customizable messages for the WhatsApp flow.",
+      "type": "object",
+      "properties": {
+        "welcomeMessage": { "type": "string" },
+        "questions": { 
+          "type": "array", 
+          "items": { "type": "string" }
+        },
+        "finalMessage": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": "Lead",
+      "description": "Collection of business leads"
+    },
+    "/settings/flow": {
+      "schema": "Settings",
+      "description": "Global flow configuration"
+    }
+  }
+}
