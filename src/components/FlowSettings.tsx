@@ -13,7 +13,10 @@ const DEFAULT_SETTINGS = {
     "Quando você pretende iniciar o serviço?\n\n1 - Urgente (essa semana)\n2 - Nos próximos 15 dias\n3 - Dentro de 30 dias\n4 - Apenas pesquisando orçamento",
     "Qual o bairro do imóvel?"
   ],
-  finalMessage: "Perfeito! Já tenho as informações necessárias.\n\nVou analisar seu serviço e em breve envio o orçamento ou agendo uma visita.\n\nObrigado pelo contato!"
+  finalMessage: "Perfeito! Já tenho as informações necessárias.\n\nVou analisar seu serviço e em breve envio o orçamento ou agendo uma visita.\n\nObrigado pelo contato!",
+  whatsappProvider: "evolution",
+  apiUrl: "",
+  apiToken: ""
 };
 
 export default function FlowSettings() {
@@ -131,22 +134,49 @@ export default function FlowSettings() {
 
         <SettingSection 
           icon={<AlertCircle className="w-5 h-5 text-orange-500" />}
-          title="Conexão com WhatsApp Real"
-          description="Como transformar este simulador em uma ferramenta oficial."
+          title="Integração WhatsApp Real"
+          description="Conecte seu número oficial para automação 24h."
         >
-          <div className="bg-orange-50 border border-orange-100 p-6 rounded-xl space-y-4">
-            <p className="text-sm text-orange-800 font-medium leading-relaxed">
-              Para usar este sistema diretamente no seu telefone pessoal ou empresarial, você precisará de uma <strong>API de Integração (Gateway)</strong>.
-            </p>
-            <ul className="text-xs text-orange-700 list-disc pl-5 space-y-2">
-              <li><strong>Opção 1 (Oficial):</strong> Use a WhatsApp Business API via Meta (requer aprovação de empresa).</li>
-              <li><strong>Opção 2 (Independente):</strong> Use ferramentas como <strong>Evolution API</strong>, <strong>WPPConnect</strong> ou <strong>Z-API</strong> para ler o QR Code do seu aparelho.</li>
-              <li><strong>Como configurar:</strong> Você precisará de um servidor (WebHook) que receba a mensagem do seu WhatsApp e envie para o nosso endpoint.</li>
-            </ul>
-            <div className="pt-2">
-              <button className="text-[10px] font-black text-orange-900 bg-orange-100 hover:bg-orange-200 px-3 py-2 rounded-md transition-colors uppercase tracking-widest">
-                Ler documentação técnica
-              </button>
+          <div className="space-y-6">
+            <div className="bg-orange-50 border border-orange-100 p-4 rounded-xl text-xs text-orange-800 leading-relaxed">
+              <strong>Nota:</strong> Para conectar seu WhatsApp, você precisa de um Gateway como Evolution API, Z-API ou similar. Insira os dados abaixo para que o app envie as respostas da IA diretamente para o seu telefone.
+            </div>
+            
+            <div className="grid gap-4">
+              <div>
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">Tipo de Gateway</label>
+                <select 
+                  value={settings.whatsappProvider}
+                  onChange={e => setSettings({ ...settings, whatsappProvider: e.target.value })}
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/20 focus:outline-none transition-all text-sm text-slate-700"
+                >
+                  <option value="evolution">Evolution API</option>
+                  <option value="zapi">Z-API</option>
+                  <option value="wppconnect">WPPConnect</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">URL da API (Endpoint)</label>
+                <input 
+                  type="text"
+                  placeholder="https://sua-api.com"
+                  value={settings.apiUrl}
+                  onChange={e => setSettings({ ...settings, apiUrl: e.target.value })}
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/20 focus:outline-none transition-all text-sm font-mono text-slate-700"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 block">Token / API Key</label>
+                <input 
+                  type="password"
+                  placeholder="Seu token de acesso"
+                  value={settings.apiToken}
+                  onChange={e => setSettings({ ...settings, apiToken: e.target.value })}
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/20 focus:outline-none transition-all text-sm font-mono text-slate-700"
+                />
+              </div>
             </div>
           </div>
         </SettingSection>
